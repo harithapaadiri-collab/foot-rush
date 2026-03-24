@@ -1,105 +1,111 @@
-import { useShop } from "@/context/ShopContext";
-import type { Product } from "@/data/products";
-import { Heart, ShoppingBag, Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { Heart, Star } from "lucide-react";
 import { motion } from "motion/react";
+import { toast } from "sonner";
+import { useCart } from "../contexts/CartContext";
+import { useWishlist } from "../contexts/WishlistContext";
+import type { Product } from "../data/products";
+import { formatINR } from "../utils/currency";
 
-interface Props {
+interface ProductCardProps {
   product: Product;
-  index: number;
+  index?: number;
 }
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          className={`w-3.5 h-3.5 ${
-            star <= Math.floor(rating)
-              ? "text-brand-star fill-brand-star"
-              : star - 0.5 <= rating
-                ? "text-brand-star fill-brand-star/50"
-                : "text-muted"
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
+export function ProductCard({ product, index = 0 }: ProductCardProps) {
+  const { addToCart } = useCart();
+  const { toggleWishlist, isWishlisted } = useWishlist();
+  const wishlisted = isWishlisted(product.id);
 
-export function ProductCard({ product, index }: Props) {
-  const { addToCart, toggleWishlist, wishlist } = useShop();
-  const isWishlisted = wishlist.includes(product.id);
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const defaultSize = product.sizes[Math.floor(product.sizes.length / 2)];
+    addToCart(product, defaultSize);
+    toast.success(`${product.name} added to cart!`);
+  };
+
+  const handleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    toggleWishlist(product.id);
+    toast.success(wishlisted ? "Removed from wishlist" : "Added to wishlist!");
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.4, delay: (index % 4) * 0.08 }}
-      className="group border border-brand-purple/30 hover:shadow-card transition-shadow duration-300"
-      style={{
-        background: "linear-gradient(135deg, #1e1040 0%, #2a1a3e 100%)",
-      }}
+      transition={{ delay: index * 0.08, duration: 0.4 }}
       data-ocid={`products.item.${index + 1}`}
     >
-      {/* Image */}
-      <div className="relative overflow-hidden bg-brand-light aspect-square">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
-        />
-        {product.category === "Sale" && (
-          <span className="absolute top-3 left-3 bg-brand-pink text-white text-[10px] font-700 uppercase px-2 py-1 tracking-wider">
-            Sale
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={() => toggleWishlist(product.id)}
-          className={`absolute top-3 right-3 p-2 rounded-full bg-brand-dark/90 backdrop-blur-sm transition-colors hover:bg-brand-dark ${
-            isWishlisted ? "text-brand-pink" : "text-muted-foreground"
-          }`}
-          data-ocid={`products.toggle.${index + 1}`}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-        >
-          <Heart
-            className={`w-4 h-4 ${isWishlisted ? "fill-brand-pink" : ""}`}
-          />
-        </button>
-      </div>
+      <Link
+        to="/products/$productId"
+        params={{ productId: product.id }}
+        className="block group"
+      >
+        <div className="bg-card rounded-lg border border-border overflow-hidden shadow-card hover:shadow-md transition-shadow">
+          {/* Image */}
+          <div className="relative aspect-square bg-secondary overflow-hidden">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            {product.badge && (
+              <Badge
+                className="absolute top-3 left-3 text-xs font-semibold uppercase"
+                variant={product.badge === "Sale" ? "destructive" : "default"}
+              >
+                {product.badge}
+              </Badge>
+            )}
+            <button
+              type="button"
+              onClick={handleWishlist}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm flex items-center justify-center hover:bg-card transition-colors"
+              data-ocid={`products.toggle.${index + 1}`}
+            >
+              <Heart
+                className={`h-4 w-4 transition-colors ${
+                  wishlisted
+                    ? "fill-red-500 text-red-500"
+                    : "text-muted-foreground"
+                }`}
+              />
+            </button>
+          </div>
 
-      {/* Info */}
-      <div className="p-4">
-        <span className="text-[10px] font-body font-600 uppercase tracking-widest text-muted-foreground">
-          {product.category} · {product.brand}
-        </span>
-        <h3 className="font-display font-700 text-sm uppercase tracking-wide text-foreground mt-1 mb-2 leading-tight">
-          {product.name}
-        </h3>
-        <div className="flex items-center gap-2 mb-3">
-          <StarRating rating={product.rating} />
-          <span className="text-xs text-muted-foreground font-body">
-            ({product.reviews})
-          </span>
+          {/* Info */}
+          <div className="p-4">
+            <p className="font-semibold text-sm truncate">{product.name}</p>
+            <div className="flex items-center gap-1 mt-1">
+              <Star className="h-3 w-3 fill-star text-star" />
+              <span className="text-xs font-medium">{product.rating}</span>
+              <span className="text-xs text-muted-foreground">
+                ({product.reviewCount})
+              </span>
+            </div>
+            <div className="flex items-center gap-2 mt-2">
+              <span className="font-bold">{formatINR(product.price)}</span>
+              {product.originalPrice && (
+                <span className="text-sm text-muted-foreground line-through">
+                  {formatINR(product.originalPrice)}
+                </span>
+              )}
+            </div>
+            <Button
+              className="w-full mt-3 uppercase text-xs font-bold tracking-wider"
+              size="sm"
+              onClick={handleAddToCart}
+              data-ocid={`products.primary_button.${index + 1}`}
+            >
+              Add to Cart
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="font-display font-800 text-lg text-brand-orange">
-            ₹{product.price.toLocaleString("en-IN")}
-          </span>
-          <button
-            type="button"
-            onClick={() => addToCart(product)}
-            className="flex items-center gap-1.5 bg-brand-orange hover:bg-orange-400 text-white text-[10px] font-body font-700 uppercase tracking-widest px-3 py-2 transition-colors duration-200"
-            data-ocid={`products.button.${index + 1}`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            Add to Bag
-          </button>
-        </div>
-      </div>
+      </Link>
     </motion.div>
   );
 }

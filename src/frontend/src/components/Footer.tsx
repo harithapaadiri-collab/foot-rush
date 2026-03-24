@@ -1,100 +1,151 @@
-import { SiFacebook, SiInstagram, SiX, SiYoutube } from "react-icons/si";
-
-const links = {
-  Shop: ["New Arrivals", "Men", "Women", "Kids", "Sale"],
-  Help: ["FAQ", "Shipping Info", "Returns", "Size Guide", "Contact Us"],
-  About: ["Our Story", "Careers", "Press", "Sustainability"],
-};
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { SiFacebook, SiInstagram, SiTiktok, SiX } from "react-icons/si";
+import { toast } from "sonner";
 
 export function Footer() {
-  const year = new Date().getFullYear();
-  const utm = encodeURIComponent(window.location.hostname);
+  const [email, setEmail] = useState("");
+
+  const handleNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      toast.success("You're subscribed! Welcome to the Foot Rush family.");
+      setEmail("");
+    }
+  };
 
   return (
-    <footer className="bg-brand-dark border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
-          {/* Brand column */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <img
-                src="/assets/uploads/whatsapp_image_2026-03-24_at_12.17.32_pm-019d1f46-5e3c-74e1-8a9b-d6d34f6fc8d4-1.jpeg"
-                alt="Foot Rush Shoecare"
-                className="h-14 w-auto object-contain"
-              />
-            </div>
-            <p className="font-body text-sm text-gray-500 leading-relaxed mb-6 max-w-xs">
-              Premium performance footwear for athletes and style icons. Run
-              faster, look sharper.
-            </p>
-            <div className="flex gap-4">
+    <footer className="bg-foreground text-primary-foreground mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          {/* Links */}
+          <div>
+            <h3 className="font-bold text-sm uppercase tracking-widest mb-6 opacity-60">
+              Links
+            </h3>
+            <ul className="space-y-3">
+              <li>
+                <Link
+                  to="/products"
+                  search={{ category: "new", q: "" }}
+                  data-ocid="nav.link"
+                  className="text-sm opacity-70 hover:opacity-100 transition-opacity"
+                >
+                  New Arrivals
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/products"
+                  search={{ category: "men", q: "" }}
+                  data-ocid="nav.link"
+                  className="text-sm opacity-70 hover:opacity-100 transition-opacity"
+                >
+                  Men's Collection
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/products"
+                  search={{ category: "women", q: "" }}
+                  data-ocid="nav.link"
+                  className="text-sm opacity-70 hover:opacity-100 transition-opacity"
+                >
+                  Women's Collection
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/products"
+                  search={{ category: "sale", q: "" }}
+                  data-ocid="nav.link"
+                  className="text-sm opacity-70 hover:opacity-100 transition-opacity"
+                >
+                  Sale
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Social */}
+          <div>
+            <h3 className="font-bold text-sm uppercase tracking-widest mb-6 opacity-60">
+              Follow Us
+            </h3>
+            <div className="flex gap-4 mb-6">
               {[
                 {
-                  icon: SiInstagram,
+                  Icon: SiInstagram,
                   label: "Instagram",
                   href: "https://instagram.com",
                 },
-                { icon: SiX, label: "X", href: "https://x.com" },
+                { Icon: SiX, label: "X", href: "https://x.com" },
                 {
-                  icon: SiFacebook,
+                  Icon: SiFacebook,
                   label: "Facebook",
                   href: "https://facebook.com",
                 },
-                {
-                  icon: SiYoutube,
-                  label: "YouTube",
-                  href: "https://youtube.com",
-                },
-              ].map(({ icon: Icon, label, href }) => (
+                { Icon: SiTiktok, label: "TikTok", href: "https://tiktok.com" },
+              ].map(({ Icon, label, href }) => (
                 <a
                   key={label}
                   href={href}
                   aria-label={label}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 border border-white/20 flex items-center justify-center text-gray-500 hover:border-brand-orange hover:text-brand-orange transition-colors"
-                  data-ocid="footer.link"
+                  rel="noreferrer"
+                  className="w-10 h-10 rounded-full border border-primary-foreground/30 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity"
                 >
                   <Icon className="w-4 h-4" />
                 </a>
               ))}
             </div>
+            <p className="text-sm opacity-60 leading-relaxed">
+              Join over 50,000 sneaker enthusiasts following our journey. Get
+              first access to drops, style guides, and exclusive content.
+            </p>
           </div>
 
-          {/* Link columns */}
-          {Object.entries(links).map(([title, items]) => (
-            <div key={title}>
-              <h4 className="font-body font-700 text-white text-xs uppercase tracking-widest mb-4">
-                {title}
-              </h4>
-              <ul className="space-y-2.5">
-                {items.map((item) => (
-                  <li key={item}>
-                    <button
-                      type="button"
-                      className="font-body text-sm text-gray-500 hover:text-brand-orange transition-colors"
-                      data-ocid="footer.link"
-                    >
-                      {item}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {/* Newsletter */}
+          <div>
+            <h3 className="font-bold text-sm uppercase tracking-widest mb-6 opacity-60">
+              Newsletter
+            </h3>
+            <p className="text-sm opacity-70 mb-4">
+              Be the first to know about new releases, exclusive deals, and the
+              latest sneaker news.
+            </p>
+            <form onSubmit={handleNewsletter} className="flex flex-col gap-3">
+              <Input
+                data-ocid="newsletter.input"
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40"
+              />
+              <Button
+                type="submit"
+                data-ocid="newsletter.submit_button"
+                variant="outline"
+                className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-foreground"
+              >
+                Subscribe
+              </Button>
+            </form>
+          </div>
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-body text-xs text-gray-600">
-            \u00a9 {year} Foot Rush. All rights reserved.
-          </p>
-          <p className="font-body text-xs text-gray-600">
-            Built with \u2764\ufe0f using{" "}
+        <div className="border-t border-primary-foreground/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-50">
+          <p>© {new Date().getFullYear()} Foot Rush. All rights reserved.</p>
+          <p>
+            Built with love using{" "}
             <a
-              href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${utm}`}
-              className="text-brand-orange hover:underline"
+              href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`}
+              className="underline hover:opacity-100 transition-opacity"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noreferrer"
             >
               caffeine.ai
             </a>

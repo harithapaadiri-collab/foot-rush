@@ -10,12 +10,13 @@ export default {
     container: {
       center: true,
       padding: "2rem",
-      screens: { "2xl": "1400px" },
+      screens: {
+        "2xl": "1400px",
+      },
     },
     extend: {
       fontFamily: {
-        display: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
-        body: ['Satoshi', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "oklch(var(--border))",
@@ -23,6 +24,7 @@ export default {
         ring: "oklch(var(--ring) / <alpha-value>)",
         background: "oklch(var(--background))",
         foreground: "oklch(var(--foreground))",
+        star: "oklch(var(--star))",
         primary: {
           DEFAULT: "oklch(var(--primary) / <alpha-value>)",
           foreground: "oklch(var(--primary-foreground))",
@@ -68,17 +70,6 @@ export default {
           border: "oklch(var(--sidebar-border))",
           ring: "oklch(var(--sidebar-ring))",
         },
-        brand: {
-          dark: "#1a0d2e",
-          darker: "#0f0a1a",
-          orange: "#F05A28",
-          gray: "#a0a0c0",
-          light: "#2a1a3e",
-          star: "#F5C542",
-          pink: "#e91e8c",
-          cyan: "#00d4ff",
-          purple: "#8b5cf6",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -87,7 +78,7 @@ export default {
       },
       boxShadow: {
         xs: "0 1px 2px 0 rgba(0,0,0,0.05)",
-        card: "0 4px 24px rgba(139,92,246,0.25)",
+        card: "0 2px 12px 0 rgba(0,0,0,0.06)",
       },
       keyframes: {
         "accordion-down": {

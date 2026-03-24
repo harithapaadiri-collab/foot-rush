@@ -1,135 +1,219 @@
-import { useShop } from "@/context/ShopContext";
-import { categories } from "@/data/products";
-import { Heart, Search, ShoppingBag, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { useCart } from "../contexts/CartContext";
+import { useWishlist } from "../contexts/WishlistContext";
+import { useInternetIdentity } from "../hooks/useInternetIdentity";
 
-export function Header() {
-  const {
-    cartCount,
-    wishlistCount,
-    setIsCartOpen,
-    activeCategory,
-    setActiveCategory,
-  } = useShop();
+const navLinks = [
+  { label: "New Arrivals", category: "new" },
+  { label: "Men", category: "men" },
+  { label: "Women", category: "women" },
+  { label: "Collections", category: "all" },
+  { label: "Sale", category: "sale" },
+];
+
+interface HeaderProps {
+  onAuthClick: () => void;
+}
+
+export function Header({ onAuthClick }: HeaderProps) {
+  const { totalItems, setIsCartOpen } = useCart();
+  const { wishlist } = useWishlist();
+  const { identity, clear } = useInternetIdentity();
+  const navigate = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate({
+        to: "/products",
+        search: { category: "all", q: searchQuery },
+      });
+      setSearchOpen(false);
+      setSearchQuery("");
+    }
+  };
 
   return (
-    <header className="sticky top-0 z-50">
-      {/* Utility strip */}
-      <div className="bg-brand-darker py-1 px-4 text-right">
-        <span className="text-xs text-gray-400">
-          <button
-            type="button"
-            className="hover:text-brand-orange transition-colors"
-          >
-            Account
-          </button>
-          <span className="mx-2 text-gray-600">|</span>
-          <button
-            type="button"
-            className="hover:text-brand-orange transition-colors"
-          >
-            Favorites
-          </button>
-        </span>
+    <header className="sticky top-0 z-50 bg-card border-b border-border shadow-xs">
+      {/* Announcement bar */}
+      <div className="bg-foreground text-primary-foreground text-center py-2 text-xs font-medium tracking-wide">
+        Foot Rush — Modern footwear e-commerce brand. Free shipping on orders
+        over $100.
       </div>
 
-      {/* Main header */}
-      <div className="bg-brand-dark border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <a
-            href="/"
-            className="flex items-center shrink-0"
-            data-ocid="nav.link"
-          >
+          <Link to="/" className="flex-shrink-0" data-ocid="nav.link">
             <img
-              src="/assets/uploads/whatsapp_image_2026-03-24_at_12.17.32_pm-019d1f46-5e3c-74e1-8a9b-d6d34f6fc8d4-1.jpeg"
-              alt="Foot Rush Shoecare"
+              src="/assets/uploads/whatsapp_image_2026-03-24_at_2.56.54_pm-019d2054-1dde-73f9-9df9-e6972b7e31ea-1.jpeg"
+              alt="Foot Rush"
               className="h-12 w-auto object-contain"
             />
-          </a>
+          </Link>
 
-          {/* Category nav */}
-          <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center">
-            {categories.map((cat) => (
-              <button
-                type="button"
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                data-ocid="nav.tab"
-                className={`px-3 py-2 text-xs font-body font-600 uppercase tracking-wider transition-colors ${
-                  activeCategory === cat
-                    ? "text-brand-orange border-b-2 border-brand-orange"
-                    : "text-gray-300 hover:text-white"
-                }`}
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-6">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                to="/products"
+                search={{ category: link.category, q: "" }}
+                data-ocid="nav.link"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
-                {cat}
-              </button>
+                {link.label}
+              </Link>
             ))}
+            <Link
+              to="/stories"
+              data-ocid="nav.link"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Stories
+            </Link>
           </nav>
 
-          {/* Right cluster */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Search */}
-            <div className="hidden md:flex items-center bg-white/10 rounded-sm overflow-hidden border border-white/20">
-              <input
-                type="text"
-                placeholder="Search sneakers\u2026"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-transparent text-white placeholder-gray-400 text-sm px-3 py-1.5 w-44 outline-none"
-                data-ocid="search.input"
-              />
-              <button
-                type="button"
-                className="bg-brand-orange px-2.5 py-1.5 hover:bg-orange-600 transition-colors"
-                data-ocid="search.button"
-              >
-                <Search className="w-4 h-4 text-white" />
-              </button>
-            </div>
+          {/* Icons */}
+          <div className="flex items-center gap-1">
+            <AnimatePresence>
+              {searchOpen && (
+                <motion.form
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: 200, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  onSubmit={handleSearch}
+                  className="overflow-hidden"
+                >
+                  <Input
+                    data-ocid="search.input"
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search shoes..."
+                    className="h-8 text-sm"
+                  />
+                </motion.form>
+              )}
+            </AnimatePresence>
 
-            {/* Account */}
-            <button
-              type="button"
-              className="flex items-center gap-1.5 text-gray-300 hover:text-white transition-colors"
-              data-ocid="nav.link"
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSearchOpen((v) => !v)}
+              className="h-9 w-9"
+              data-ocid="search.button"
             >
-              <User className="w-5 h-5" />
-              <span className="hidden md:block text-xs uppercase tracking-wide">
-                Sign In
-              </span>
-            </button>
+              <Search className="h-4 w-4" />
+            </Button>
 
-            {/* Wishlist */}
-            <button
-              type="button"
-              className="relative text-gray-300 hover:text-brand-orange transition-colors"
-              data-ocid="nav.link"
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9"
+              onClick={identity ? () => clear() : onAuthClick}
+              data-ocid="nav.button"
             >
-              <Heart className="w-5 h-5" />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-brand-orange text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                  {wishlistCount}
+              <User className="h-4 w-4" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 relative"
+              onClick={() => navigate({ to: "/wishlist" })}
+              data-ocid="nav.button"
+            >
+              <Heart className="h-4 w-4" />
+              {wishlist.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-foreground text-primary-foreground text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                  {wishlist.length}
                 </span>
               )}
-            </button>
+            </Button>
 
-            {/* Cart */}
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 relative"
               onClick={() => setIsCartOpen(true)}
-              className="relative text-gray-300 hover:text-brand-orange transition-colors"
-              data-ocid="cart.open_modal_button"
+              data-ocid="nav.button"
             >
-              <ShoppingBag className="w-5 h-5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-brand-orange text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                  {cartCount}
+              <ShoppingBag className="h-4 w-4" />
+              {totalItems > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-foreground text-primary-foreground text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                  {totalItems}
                 </span>
               )}
-            </button>
+            </Button>
+
+            {/* Mobile menu */}
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 md:hidden"
+                  data-ocid="nav.button"
+                >
+                  <Menu className="h-4 w-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72">
+                <div className="flex flex-col gap-1 mt-8">
+                  <img
+                    src="/assets/uploads/whatsapp_image_2026-03-24_at_2.56.54_pm-019d2054-1dde-73f9-9df9-e6972b7e31ea-1.jpeg"
+                    alt="Foot Rush"
+                    className="h-10 w-auto object-contain mb-6"
+                  />
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      to="/products"
+                      search={{ category: link.category, q: "" }}
+                      data-ocid="nav.link"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-base font-medium py-3 border-b border-border hover:text-foreground transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                  <div className="mt-6">
+                    {identity ? (
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => {
+                          clear();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Sign Out
+                      </Button>
+                    ) : (
+                      <Button
+                        className="w-full"
+                        onClick={() => {
+                          onAuthClick();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Sign In
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </div>

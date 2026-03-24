@@ -8,236 +8,123 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
+export const _CaffeineStorageCreateCertificateResult = IDL.Record({
+  'method' : IDL.Text,
+  'blob_hash' : IDL.Text,
+});
+export const _CaffeineStorageRefillInformation = IDL.Record({
+  'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+});
+export const _CaffeineStorageRefillResult = IDL.Record({
+  'success' : IDL.Opt(IDL.Bool),
+  'topped_up_amount' : IDL.Opt(IDL.Nat),
+});
 export const UserRole = IDL.Variant({
   'admin' : IDL.Null,
   'user' : IDL.Null,
   'guest' : IDL.Null,
 });
-export const OrderItem = IDL.Record({
-  'size' : IDL.Text,
-  'productId' : IDL.Nat,
-  'quantity' : IDL.Nat,
-  'price' : IDL.Float64,
-});
-export const Order = IDL.Record({
-  'id' : IDL.Nat,
-  'status' : IDL.Text,
-  'total' : IDL.Float64,
-  'customerPrincipal' : IDL.Principal,
-  'createdAt' : IDL.Int,
-  'items' : IDL.Vec(OrderItem),
-});
-export const UserProfile = IDL.Record({
-  'name' : IDL.Text,
-  'email' : IDL.Text,
-});
-export const Product = IDL.Record({
-  'id' : IDL.Nat,
-  'name' : IDL.Text,
-  'isActive' : IDL.Bool,
-  'sizes' : IDL.Vec(IDL.Text),
-  'category' : IDL.Text,
-  'badge' : IDL.Opt(IDL.Text),
-  'brand' : IDL.Text,
-  'rating' : IDL.Float64,
-  'image' : IDL.Text,
-  'price' : IDL.Float64,
-  'reviewCount' : IDL.Nat,
-});
+export const UserProfile = IDL.Record({ 'name' : IDL.Text });
 
 export const idlService = IDL.Service({
-  '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
-  'addProduct' : IDL.Func(
-      [
-        IDL.Record({
-          'name' : IDL.Text,
-          'sizes' : IDL.Vec(IDL.Text),
-          'category' : IDL.Text,
-          'badge' : IDL.Opt(IDL.Text),
-          'brand' : IDL.Text,
-          'rating' : IDL.Float64,
-          'image' : IDL.Text,
-          'price' : IDL.Float64,
-          'reviewCount' : IDL.Nat,
-        }),
-      ],
-      [IDL.Nat],
+  '_caffeineStorageBlobIsLive' : IDL.Func(
+      [IDL.Vec(IDL.Nat8)],
+      [IDL.Bool],
+      ['query'],
+    ),
+  '_caffeineStorageBlobsToDelete' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      ['query'],
+    ),
+  '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      [],
       [],
     ),
+  '_caffeineStorageCreateCertificate' : IDL.Func(
+      [IDL.Text],
+      [_CaffeineStorageCreateCertificateResult],
+      [],
+    ),
+  '_caffeineStorageRefillCashier' : IDL.Func(
+      [IDL.Opt(_CaffeineStorageRefillInformation)],
+      [_CaffeineStorageRefillResult],
+      [],
+    ),
+  '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
+  '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
-  'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
   'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
-  'getMyOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
-  'getMyWishlist' : IDL.Func([], [IDL.Vec(IDL.Nat)], ['query']),
-  'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
-  'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
-  'getSubscribers' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
   'getUserProfile' : IDL.Func(
       [IDL.Principal],
       [IDL.Opt(UserProfile)],
       ['query'],
     ),
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
-  'placeOrder' : IDL.Func([IDL.Vec(OrderItem)], [IDL.Nat], []),
-  'removeProduct' : IDL.Func([IDL.Nat], [], []),
   'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
-  'seedProducts' : IDL.Func(
-      [
-        IDL.Vec(
-          IDL.Record({
-            'name' : IDL.Text,
-            'sizes' : IDL.Vec(IDL.Text),
-            'category' : IDL.Text,
-            'badge' : IDL.Opt(IDL.Text),
-            'brand' : IDL.Text,
-            'rating' : IDL.Float64,
-            'image' : IDL.Text,
-            'price' : IDL.Float64,
-            'reviewCount' : IDL.Nat,
-          })
-        ),
-      ],
-      [],
-      [],
-    ),
-  'subscribeNewsletter' : IDL.Func([IDL.Text], [IDL.Bool], []),
-  'toggleWishlist' : IDL.Func([IDL.Nat], [], []),
-  'updateOrderStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
-  'updateProduct' : IDL.Func(
-      [
-        IDL.Nat,
-        IDL.Record({
-          'name' : IDL.Text,
-          'sizes' : IDL.Vec(IDL.Text),
-          'category' : IDL.Text,
-          'badge' : IDL.Opt(IDL.Text),
-          'brand' : IDL.Text,
-          'rating' : IDL.Float64,
-          'image' : IDL.Text,
-          'price' : IDL.Float64,
-          'reviewCount' : IDL.Nat,
-        }),
-      ],
-      [],
-      [],
-    ),
 });
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
+  const _CaffeineStorageCreateCertificateResult = IDL.Record({
+    'method' : IDL.Text,
+    'blob_hash' : IDL.Text,
+  });
+  const _CaffeineStorageRefillInformation = IDL.Record({
+    'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+  });
+  const _CaffeineStorageRefillResult = IDL.Record({
+    'success' : IDL.Opt(IDL.Bool),
+    'topped_up_amount' : IDL.Opt(IDL.Nat),
+  });
   const UserRole = IDL.Variant({
     'admin' : IDL.Null,
     'user' : IDL.Null,
     'guest' : IDL.Null,
   });
-  const OrderItem = IDL.Record({
-    'size' : IDL.Text,
-    'productId' : IDL.Nat,
-    'quantity' : IDL.Nat,
-    'price' : IDL.Float64,
-  });
-  const Order = IDL.Record({
-    'id' : IDL.Nat,
-    'status' : IDL.Text,
-    'total' : IDL.Float64,
-    'customerPrincipal' : IDL.Principal,
-    'createdAt' : IDL.Int,
-    'items' : IDL.Vec(OrderItem),
-  });
-  const UserProfile = IDL.Record({ 'name' : IDL.Text, 'email' : IDL.Text });
-  const Product = IDL.Record({
-    'id' : IDL.Nat,
-    'name' : IDL.Text,
-    'isActive' : IDL.Bool,
-    'sizes' : IDL.Vec(IDL.Text),
-    'category' : IDL.Text,
-    'badge' : IDL.Opt(IDL.Text),
-    'brand' : IDL.Text,
-    'rating' : IDL.Float64,
-    'image' : IDL.Text,
-    'price' : IDL.Float64,
-    'reviewCount' : IDL.Nat,
-  });
+  const UserProfile = IDL.Record({ 'name' : IDL.Text });
   
   return IDL.Service({
-    '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
-    'addProduct' : IDL.Func(
-        [
-          IDL.Record({
-            'name' : IDL.Text,
-            'sizes' : IDL.Vec(IDL.Text),
-            'category' : IDL.Text,
-            'badge' : IDL.Opt(IDL.Text),
-            'brand' : IDL.Text,
-            'rating' : IDL.Float64,
-            'image' : IDL.Text,
-            'price' : IDL.Float64,
-            'reviewCount' : IDL.Nat,
-          }),
-        ],
-        [IDL.Nat],
+    '_caffeineStorageBlobIsLive' : IDL.Func(
+        [IDL.Vec(IDL.Nat8)],
+        [IDL.Bool],
+        ['query'],
+      ),
+    '_caffeineStorageBlobsToDelete' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        ['query'],
+      ),
+    '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        [],
         [],
       ),
+    '_caffeineStorageCreateCertificate' : IDL.Func(
+        [IDL.Text],
+        [_CaffeineStorageCreateCertificateResult],
+        [],
+      ),
+    '_caffeineStorageRefillCashier' : IDL.Func(
+        [IDL.Opt(_CaffeineStorageRefillInformation)],
+        [_CaffeineStorageRefillResult],
+        [],
+      ),
+    '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
+    '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
-    'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
     'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
-    'getMyOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
-    'getMyWishlist' : IDL.Func([], [IDL.Vec(IDL.Nat)], ['query']),
-    'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
-    'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
-    'getSubscribers' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
     'getUserProfile' : IDL.Func(
         [IDL.Principal],
         [IDL.Opt(UserProfile)],
         ['query'],
       ),
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
-    'placeOrder' : IDL.Func([IDL.Vec(OrderItem)], [IDL.Nat], []),
-    'removeProduct' : IDL.Func([IDL.Nat], [], []),
     'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
-    'seedProducts' : IDL.Func(
-        [
-          IDL.Vec(
-            IDL.Record({
-              'name' : IDL.Text,
-              'sizes' : IDL.Vec(IDL.Text),
-              'category' : IDL.Text,
-              'badge' : IDL.Opt(IDL.Text),
-              'brand' : IDL.Text,
-              'rating' : IDL.Float64,
-              'image' : IDL.Text,
-              'price' : IDL.Float64,
-              'reviewCount' : IDL.Nat,
-            })
-          ),
-        ],
-        [],
-        [],
-      ),
-    'subscribeNewsletter' : IDL.Func([IDL.Text], [IDL.Bool], []),
-    'toggleWishlist' : IDL.Func([IDL.Nat], [], []),
-    'updateOrderStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
-    'updateProduct' : IDL.Func(
-        [
-          IDL.Nat,
-          IDL.Record({
-            'name' : IDL.Text,
-            'sizes' : IDL.Vec(IDL.Text),
-            'category' : IDL.Text,
-            'badge' : IDL.Opt(IDL.Text),
-            'brand' : IDL.Text,
-            'rating' : IDL.Float64,
-            'image' : IDL.Text,
-            'price' : IDL.Float64,
-            'reviewCount' : IDL.Nat,
-          }),
-        ],
-        [],
-        [],
-      ),
   });
 };
 
