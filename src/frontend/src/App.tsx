@@ -7,6 +7,7 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { AuthModal } from "./components/AuthModal";
 import { CartDrawer } from "./components/CartDrawer";
@@ -14,8 +15,13 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { CartProvider } from "./contexts/CartContext";
 import { WishlistProvider } from "./contexts/WishlistContext";
+import {
+  InternetIdentityProvider,
+  useInternetIdentity,
+} from "./hooks/useInternetIdentity";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { WishlistPage } from "./pages/WishlistPage";
@@ -23,7 +29,28 @@ import { WishlistPage } from "./pages/WishlistPage";
 const queryClient = new QueryClient();
 
 function RootLayout() {
+  const { identity, isInitializing } = useInternetIdentity();
   const [authOpen, setAuthOpen] = useState(false);
+
+  const isAuthenticated = identity && !identity.getPrincipal().isAnonymous();
+
+  if (isInitializing) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center bg-background"
+        data-ocid="app.loading_state"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Loading Foot Rush...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage />;
+  }
 
   return (
     <CartProvider>
@@ -81,7 +108,6 @@ const wishlistRoute = createRoute({
   component: WishlistPage,
 });
 
-// Catch-all routes for nav links that aren't real pages
 const storiesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/stories",
@@ -108,7 +134,9 @@ declare module "@tanstack/react-router" {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <InternetIdentityProvider>
+        <RouterProvider router={router} />
+      </InternetIdentityProvider>
     </QueryClientProvider>
   );
 }
