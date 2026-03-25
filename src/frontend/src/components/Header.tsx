@@ -55,7 +55,7 @@ export function Header({ onAuthClick }: HeaderProps) {
           {/* Logo */}
           <Link to="/" className="flex-shrink-0" data-ocid="nav.link">
             <img
-              src="/assets/uploads/whatsapp_image_2026-03-24_at_2.56.54_pm-019d2054-1dde-73f9-9df9-e6972b7e31ea-1.jpeg"
+              src="/assets/uploads/whatsapp_image_2026-03-24_at_12.17.32_pm-019d233d-f8b5-75eb-9800-1cd2af7b1ef3-1.jpeg"
               alt="Foot Rush"
               className="h-12 w-auto object-contain"
             />
@@ -171,7 +171,7 @@ export function Header({ onAuthClick }: HeaderProps) {
               <SheetContent side="left" className="w-72">
                 <div className="flex flex-col gap-1 mt-8">
                   <img
-                    src="/assets/uploads/whatsapp_image_2026-03-24_at_2.56.54_pm-019d2054-1dde-73f9-9df9-e6972b7e31ea-1.jpeg"
+                    src="/assets/uploads/whatsapp_image_2026-03-24_at_12.17.32_pm-019d233d-f8b5-75eb-9800-1cd2af7b1ef3-1.jpeg"
                     alt="Foot Rush"
                     className="h-10 w-auto object-contain mb-6"
                   />
